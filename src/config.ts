@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { normalizeApiToken, validateApiTokenInput } from "./auth/token";
 
 const TOKEN_KEY = "wanikani.apiToken";
 
@@ -23,7 +24,7 @@ export class TokenStore {
   }
 
   async set(token: string): Promise<void> {
-    await this.secrets.store(TOKEN_KEY, token.trim());
+    await this.secrets.store(TOKEN_KEY, normalizeApiToken(token));
   }
 
   async clear(): Promise<void> {
@@ -35,18 +36,18 @@ export class TokenStore {
   }
 }
 
-/** Prompt the user for their WaniKani personal access token. */
-export async function promptForToken(store: TokenStore): Promise<boolean> {
+/** Prompt for a token without persisting it, so callers can verify it first. */
+export async function promptForTokenCandidate(options?: {
+  title?: string;
+  prompt?: string;
+}): Promise<string | undefined> {
   const token = await vscode.window.showInputBox({
-    title: "WaniKani API Token",
-    prompt: "Paste a personal access token from wanikani.com → Settings → API Tokens",
+    title: options?.title ?? "WaniKani API Token",
+    prompt: options?.prompt ?? "Paste a personal access token from wanikani.com → Settings → API Tokens",
     password: true,
     ignoreFocusOut: true,
     placeHolder: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-    validateInput: (value) =>
-      value.trim().length < 20 ? "That doesn't look like a WaniKani token." : undefined,
+    validateInput: validateApiTokenInput,
   });
-  if (!token) return false;
-  await store.set(token);
-  return true;
+  return token ? normalizeApiToken(token) : undefined;
 }

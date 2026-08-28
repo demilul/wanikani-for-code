@@ -35,8 +35,13 @@
   "contributes": {
     "commands": [
       {
+        "command": "wanikani.connect",
+        "title": "Connect Account",
+        "category": "WaniCode"
+      },
+      {
         "command": "wanikani.setToken",
-        "title": "Set API Token",
+        "title": "Set API Token Manually",
         "category": "WaniCode"
       },
       {
@@ -94,7 +99,7 @@
     "viewsWelcome": [
       {
         "view": "wanikani.dashboard",
-        "contents": "Connect your WaniKani account to see your reviews and lessons.\n[Set API Token](command:wanikani.setToken)\n\nYour token is stored securely in VS Code's SecretStorage and is never written to disk in plain text."
+        "contents": "Connect your WaniKani account to see your reviews and lessons.\n[Connect WaniKani](command:wanikani.connect)\n[Set API Token manually](command:wanikani.setToken)\n\nWaniCode opens WaniKani's official token page and verifies your token before storing it securely in VS Code's SecretStorage. Your password is never requested."
       }
     ],
     "menus": {
@@ -168,7 +173,7 @@
     "build": "node esbuild.js --production",
     "watch": "node esbuild.js --watch",
     "compile": "tsc --noEmit",
-    "test": "esbuild tests/matcher.test.ts --bundle --platform=node --format=cjs --outfile=dist/test.cjs && node dist/test.cjs && esbuild tests/aggregate.test.ts --bundle --platform=node --format=cjs --outfile=dist/test-aggregate.cjs && node dist/test-aggregate.cjs",
+    "test": "esbuild tests/matcher.test.ts --bundle --platform=node --format=cjs --outfile=dist/test.cjs && node dist/test.cjs && esbuild tests/aggregate.test.ts --bundle --platform=node --format=cjs --outfile=dist/test-aggregate.cjs && node dist/test-aggregate.cjs && esbuild tests/auth.test.ts --bundle --platform=node --format=cjs --outfile=dist/test-auth.cjs && node dist/test-auth.cjs",
     "package": "vsce package"
   },
   "devDependencies": {

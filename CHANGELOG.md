@@ -2,6 +2,12 @@
 
 All notable changes to WaniCode are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- A guided `WaniCode: Connect Account` flow opens WaniKani's official API-token settings, explains the permissions required for lessons and reviews, verifies the pasted token against the authenticated user, and only then stores it in VS Code SecretStorage. Manual token entry remains available as a fallback and now performs the same validation.
+
 ## [0.5.0] - 2026-08-11
 
 ### Added

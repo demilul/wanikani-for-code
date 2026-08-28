@@ -12,9 +12,9 @@ export class StatusBar implements vscode.Disposable {
   }
 
   showNeedsToken(): void {
-    this.item.text = "$(mortar-board) WaniCode: set token";
-    this.item.tooltip = "Click to configure your WaniKani API token";
-    this.item.command = "wanikani.setToken";
+    this.item.text = "$(mortar-board) WaniCode: connect";
+    this.item.tooltip = "Click to connect your WaniKani account";
+    this.item.command = "wanikani.connect";
     this.item.show();
   }
 
