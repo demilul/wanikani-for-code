@@ -1,7 +1,8 @@
 import * as vscode from "vscode";
 import { WaniKaniClient, WaniKaniError } from "./api/wanikaniClient";
+import { WANIKANI_TOKEN_SETTINGS_URL } from "./auth/token";
 import { SubjectStore } from "./cache/subjectStore";
-import { getConfig, promptForToken, TokenStore } from "./config";
+import { getConfig, promptForTokenCandidate, TokenStore } from "./config";
 import { StudyPanel, type StudyItem } from "./ui/studyPanel";
 import { StatusBar } from "./ui/statusBar";
 import { DashboardTree } from "./ui/treeView";
@@ -82,20 +83,67 @@ export function activate(context: vscode.ExtensionContext): void {
 
   async function ensureReady(): Promise<boolean> {
     if (await tokens.has()) return true;
-    const ok = await promptForToken(tokens);
-    if (ok) await refresh();
-    return ok;
+    await vscode.commands.executeCommand("wanikani.connect");
+    return tokens.has();
+  }
+
+  async function validateAndStoreToken(token: string): Promise<string> {
+    const validationClient = new WaniKaniClient(async () => token);
+    const user = await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: "Connecting WaniCode…" },
+      () => validationClient.getUser(),
+    );
+    await tokens.set(token);
+    lastAvailableReviews = 0;
+    await refresh();
+    return user.username;
+  }
+
+  async function promptValidateAndStore(options?: {
+    title?: string;
+    prompt?: string;
+  }): Promise<void> {
+    const token = await promptForTokenCandidate(options);
+    if (!token) return;
+    try {
+      const username = await validateAndStoreToken(token);
+      vscode.window.showInformationMessage(`WaniCode connected to ${username}.`);
+    } catch (err) {
+      const message = err instanceof WaniKaniError ? err.message : String(err);
+      vscode.window.showErrorMessage(`WaniCode could not connect: ${message}`);
+    }
   }
 
   // ---- Commands -----------------------------------------------------------
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("wanikani.setToken", async () => {
-      if (await promptForToken(tokens)) {
-        vscode.window.showInformationMessage("WaniKani token saved.");
-        lastAvailableReviews = 0;
-        await refresh();
+    vscode.commands.registerCommand("wanikani.connect", async () => {
+      const pick = await vscode.window.showInformationMessage(
+        "Connect WaniCode with a WaniKani personal access token.",
+        {
+          modal: true,
+          detail:
+            "Create a token named WaniCode and allow it to start assignments and create reviews. " +
+            "WaniCode never asks for or stores your WaniKani password.",
+        },
+        "Open API Token Settings",
+      );
+      if (pick !== "Open API Token Settings") return;
+
+      const opened = await vscode.env.openExternal(vscode.Uri.parse(WANIKANI_TOKEN_SETTINGS_URL));
+      if (!opened) {
+        vscode.window.showErrorMessage("WaniCode could not open the WaniKani API token settings.");
+        return;
       }
+
+      await promptValidateAndStore({
+        title: "Connect WaniKani",
+        prompt: "Create the token in your browser, then paste it here. It is verified before being stored.",
+      });
+    }),
+
+    vscode.commands.registerCommand("wanikani.setToken", async () => {
+      await promptValidateAndStore();
     }),
 
     vscode.commands.registerCommand("wanikani.clearToken", async () => {

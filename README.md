@@ -47,6 +47,7 @@ Other WaniKani companions stop at showing your review counts. WaniCode runs the 
 - **Native lessons.** Learn new radicals, kanji, and vocabulary in the editor. A teaching pass (characters, readings, mnemonics) is followed by a quiz, then the batch is started on WaniKani. Batch size is configurable.
 - **Live by default.** Reviews and lessons submit to your real SRS. Turn on practice mode to run a full session without writing anything to your account.
 - **Due review notifications** while you work.
+- **Guided account connection.** WaniCode opens WaniKani's official API-token page, explains the permissions needed for lessons and reviews, verifies the token against your account, and stores it in VS Code SecretStorage. WaniCode never asks for your WaniKani password.
 
 ## Requirements
 
@@ -56,7 +57,7 @@ Other WaniKani companions stop at showing your review counts. WaniCode runs the 
 ## Getting started
 
 1. Install the extension from the Marketplace, or press `F5` in this repo to launch an Extension Development Host.
-2. Run **WaniCode: Set API Token** and paste a token from [wanikani.com, Settings, API Tokens](https://www.wanikani.com/settings/personal_access_tokens).
+2. Run **WaniCode: Connect Account**. WaniCode opens [WaniKani's API-token settings](https://www.wanikani.com/settings/personal_access_tokens); create a token named `WaniCode`, allow starting assignments and creating reviews, then paste it back into VS Code. The token is verified before it is stored.
 3. Open the **WaniCode** view in the activity bar, or run **WaniCode: Start Reviews**.
 
 On first launch the extension downloads the subject catalogue once (about nine requests). After that, reviews grade instantly and work offline.
@@ -65,7 +66,8 @@ On first launch the extension downloads the subject catalogue once (about nine r
 
 | Command | Description |
 | --- | --- |
-| `WaniCode: Set API Token` | Store your personal access token securely |
+| `WaniCode: Connect Account` | Open WaniKani's token page, verify the token, and connect your account |
+| `WaniCode: Set API Token Manually` | Verify and store an existing personal access token |
 | `WaniCode: Clear API Token` | Remove the stored token |
 | `WaniCode: Show Dashboard` | Reveal the activity bar view |
 | `WaniCode: Start Reviews` | Open the review session |

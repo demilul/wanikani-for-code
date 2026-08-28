@@ -6,6 +6,7 @@ esbuild.js
 tsconfig.json
 dist/test.cjs
 dist/test-aggregate.cjs
+dist/test-auth.cjs
 **/*.map
 **/*.ts
 
